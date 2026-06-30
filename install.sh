@@ -1,5 +1,5 @@
 #!/bin/bash
-# Product Scout — one-line installer for Claude Code
+# Product Scout — one-line installer (Claude Code skill format)
 # Usage: curl -fsSL https://raw.githubusercontent.com/tuanzaai/product-scout/main/install.sh | bash
 
 set -e
@@ -59,10 +59,10 @@ else
 fi
 
 if command -v browser-act &> /dev/null; then
-  echo "  [OK] browser-act $(browser-act --version 2>/dev/null || echo '(version unknown)')"
+  echo "  [OK] browser-pilot CLI $(browser-act --version 2>/dev/null || echo '(version unknown)')"
 else
-  echo "  [--] browser-act not found (optional, for Product Hunt)"
-  echo "       install: uv tool install browser-act-cli --python 3.12"
+  echo "  [--] browser-pilot not found (optional, for Product Hunt)"
+  echo "       install: https://github.com/tuanzaai/browser-pilot"
 fi
 
 echo ""
@@ -73,7 +73,7 @@ if [ -n "$MISSING" ]; then
   echo ""
 fi
 
-echo "Done! Start Claude Code and type /product-scout to begin."
+echo "Done! Start your AI coding assistant and type /product-scout to begin."
 echo ""
 echo "Optional: copy the example config to customize defaults:"
 echo "  curl -fsSL https://raw.githubusercontent.com/tuanzaai/product-scout/main/product-scout.example.yaml -o ./product-scout.yaml"

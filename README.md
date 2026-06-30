@@ -1,7 +1,9 @@
 # Product Scout
 
-**AI-powered product discovery skill for Claude Code.**  
+**AI-powered product discovery skill for AI coding assistants.**  
 Finds both proven open-source products AND fast-rising hidden gems across GitHub & Product Hunt.
+
+Works with Claude Code, Cursor, Windsurf, Codex and other AI coding tools that support the skill/prompt format.
 
 [English](#what-is-product-scout) | [中文](#product-scout-是什么)
 
@@ -14,7 +16,7 @@ Finds both proven open-source products AND fast-rising hidden gems across GitHub
 1. **已经被验证的明星产品**——Star 500-5000，架构成熟，有完整 Demo
 2. **还没被发现的潜力产品**——创建才几周，Star 不高，但增长曲线陡得像火箭
 
-Product Scout 是一个 **Claude Code Skill**，像星探一样同时盯住这两类项目。它不是简单的搜索工具——它会搜索、过滤、验证、评级，最后交给你一份结构化的产品报告。
+Product Scout 是一个 **AI Coding Skill**，像星探一样同时盯住这两类项目。它不是简单的搜索工具——它会搜索、过滤、验证、评级，最后交给你一份结构化的产品报告。
 
 ```
 你输入：/product-scout
@@ -76,7 +78,7 @@ Product Scout 自动做三轮过滤：
 
 ### 4. 上下文保护——不会撑爆你的对话
 
-搜索 1000+ 个 repo、读 200 个 README——这些数据如果全部进入 Claude Code 的对话上下文，会直接撑爆。
+搜索 1000+ 个 repo、读 200 个 README——这些数据如果全部进入 AI 助手的对话上下文，会直接撑爆。
 
 Product Scout 的解决方案：**所有重计算都在 Agent 和文件中完成，主对话只看到进度数字和最终摘要。**
 
@@ -97,7 +99,7 @@ Product Scout 的解决方案：**所有重计算都在 Agent 和文件中完成
 
 ## 安装
 
-### 一键安装
+### 一键安装（Claude Code）
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/tuanzaai/product-scout/main/install.sh | bash
@@ -107,24 +109,35 @@ curl -fsSL https://raw.githubusercontent.com/tuanzaai/product-scout/main/install
 1. 将 `SKILL.md` 复制到 `~/.claude/skills/product-scout/`
 2. 自动检查环境依赖并提示缺失项
 
-### 手动安装
+### 手动安装（Claude Code）
 
 ```bash
 mkdir -p ~/.claude/skills/product-scout
 curl -fsSL https://raw.githubusercontent.com/tuanzaai/product-scout/main/SKILL.md -o ~/.claude/skills/product-scout/SKILL.md
 ```
 
+### 其他 AI 编程工具
+
+Product Scout 的核心是 `SKILL.md`——一份结构化的 AI 指令文件。你可以将它适配到任何支持自定义指令/提示词的 AI 编程工具：
+
+| 工具 | 安装方式 |
+|------|---------|
+| **Claude Code** | 复制到 `~/.claude/skills/product-scout/SKILL.md` |
+| **Cursor** | 将 SKILL.md 内容作为 `.cursorrules` 或项目 prompt |
+| **Windsurf** | 将 SKILL.md 内容加入 Rules 配置 |
+| **其他工具** | 将 SKILL.md 作为 system prompt 或自定义指令使用 |
+
 ---
 
 ## 环境要求
 
-Product Scout 依赖以下工具，请确保在安装 Skill 前已配置好：
+Product Scout 依赖以下工具，请确保已配置好：
 
 ### 必需
 
 | 工具 | 用途 | 安装方式 | 验证命令 |
 |------|------|---------|---------|
-| **Claude Code** | Skill 运行环境 | [claude.ai/code](https://claude.ai/code) | `claude --version` |
+| **AI 编程助手** | Skill 运行环境 | Claude Code / Cursor / Windsurf 等 | — |
 | **gh CLI** | GitHub 搜索 + API 访问 | [cli.github.com](https://cli.github.com) | `gh --version` |
 | **gh 认证** | 访问 GitHub API | `gh auth login` | `gh auth status` |
 | **jq** | JSON 过滤和处理 | `brew install jq` / `apt install jq` | `jq --version` |
@@ -134,7 +147,7 @@ Product Scout 依赖以下工具，请确保在安装 Skill 前已配置好：
 
 | 工具 | 用途 | 安装方式 |
 |------|------|---------|
-| **browser-act** | Product Hunt 页面抓取 | `uv tool install browser-act-cli --python 3.12` |
+| **[browser-pilot](https://github.com/tuanzaai/browser-pilot)** | Product Hunt 页面抓取（浏览器自动化） | 见 [browser-pilot 安装指南](https://github.com/tuanzaai/browser-pilot#installation) |
 
 ### 快速检查
 
@@ -155,7 +168,7 @@ gh auth login
 
 ### 基本用法
 
-在 Claude Code 中输入：
+在 AI 编程助手中输入：
 
 ```
 /product-scout
@@ -174,8 +187,7 @@ curl -fsSL https://raw.githubusercontent.com/tuanzaai/product-scout/main/product
 # 编辑配置
 vim product-scout.yaml
 
-# 启动
-# 在 Claude Code 中输入 /product-scout
+# 启动——在 AI 编程助手中输入 /product-scout
 ```
 
 ### 搜索规模
@@ -282,14 +294,17 @@ Phase 5  生成报告（JSON + Markdown）
 
 ## 常见问题
 
-**Q: 需要 Claude Pro / Max 订阅吗？**  
-A: 需要能运行 Claude Code 的订阅。Agent 并行验证消耗较多 token，深度搜索建议使用 Max 订阅。
+**Q: 只能在 Claude Code 中使用吗？**  
+A: 不是。Product Scout 的核心是一份结构化指令文件（SKILL.md），可以适配到任何支持自定义指令的 AI 编程工具。Claude Code 支持一键安装，其他工具将 SKILL.md 内容作为 prompt 使用即可。
+
+**Q: 深度搜索消耗多少 token？**  
+A: Agent 并行验证是主要消耗点。深度搜索（6 个 Agent 验证 200 个项目）大约消耗 200K-500K output tokens，建议使用较高额度的订阅。
 
 **Q: GitHub API 限流怎么办？**  
 A: Skill 内置了限流处理，遇到 403 会自动等待重试。如果频繁限流，可以缩小搜索规模或分次执行。
 
 **Q: Product Hunt 渠道不工作？**  
-A: PH 搜索依赖 Web 抓取，可能因页面结构变化失效。安装 `browser-act` 可以提升稳定性。如果 PH 不可用，Skill 会自动跳过并只使用 GitHub 结果。
+A: PH 搜索依赖 Web 抓取，可能因页面结构变化失效。安装 [browser-pilot](https://github.com/tuanzaai/browser-pilot) 可以提升稳定性。如果 PH 不可用，Skill 会自动跳过并只使用 GitHub 结果。
 
 **Q: 可以搜索其他渠道吗？**  
 A: V1 支持 GitHub + Product Hunt。架构已预留扩展点，未来计划支持 Hacker News、Reddit、Indie Hackers 等。
@@ -301,26 +316,32 @@ A: 配置文件中设置 `output.language: "en"` 即可。默认中文输出，�
 
 ## What is Product Scout
 
-Product Scout is a **Claude Code Skill** that discovers open-source products across GitHub and Product Hunt. Unlike simple star-sorting, it runs a dual-track discovery:
+Product Scout is an **AI coding skill** that discovers open-source products across GitHub and Product Hunt. Unlike simple star-sorting, it runs a dual-track discovery:
 
 - **Star Track**: finds proven products (500-5000 stars) with mature architecture
 - **Rising Track**: catches fast-growing hidden gems (50-500 stars, >3 stars/day growth rate)
 
 It automatically searches, filters (3 rounds), verifies (parallel agents read READMEs + code structure), and outputs structured reports (JSON + Markdown).
 
-### Quick Install
+Works with Claude Code, Cursor, Windsurf, Codex and other AI coding tools.
+
+### Quick Install (Claude Code)
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/tuanzaai/product-scout/main/install.sh | bash
 ```
 
+### Other AI Tools
+
+Copy the content of `SKILL.md` into your tool's custom instructions / rules / system prompt.
+
 ### Requirements
 
-- [Claude Code](https://claude.ai/code)
+- AI coding assistant (Claude Code, Cursor, Windsurf, etc.)
 - [gh CLI](https://cli.github.com) (authenticated)
 - [jq](https://jqlang.github.io/jq/)
 - base64 (built-in)
-- browser-act (optional, for Product Hunt)
+- [browser-pilot](https://github.com/tuanzaai/browser-pilot) (optional, for Product Hunt)
 
 ### Usage
 
@@ -329,6 +350,10 @@ curl -fsSL https://raw.githubusercontent.com/tuanzaai/product-scout/main/install
 ```
 
 ---
+
+## Author
+
+**Tuan** — [@tuanzaai](https://github.com/tuanzaai)
 
 ## License
 

@@ -6,10 +6,10 @@ metadata:
   author: Tuan
   version: "1.0.0"
   requires:
-    runtime: "gh CLI (authenticated), jq, browser-act (optional, for Product Hunt)"
+    runtime: "gh CLI (authenticated), jq, browser-pilot (optional, for Product Hunt)"
   permissions:
     - "GitHub API access via gh CLI — search repos, read READMEs, repo metadata"
-    - "Web access — Product Hunt page scraping via WebFetch/WebSearch or browser-act"
+    - "Web access — Product Hunt page scraping via WebFetch/WebSearch or browser-pilot"
     - "Filesystem write — output JSON + Markdown files to user-specified location"
 ---
 
@@ -338,7 +338,7 @@ echo "去重后共 $(jq length "$SCOUT_DIR/raw_merged.json") 个唯一仓库"
 
 ### 2.4 Product Hunt 搜索（如启用）
 
-使用 WebSearch 或 browser-act 抓取 Product Hunt 数据：
+使用 WebSearch 或 browser-pilot 抓取 Product Hunt 数据：
 
 ```
 搜索策略：
