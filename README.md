@@ -24,19 +24,9 @@ Product Scout 是一个 **AI Coding Skill**，像星探一样同时盯住这两�
        其中包括增速 >3 stars/天的"潜力发现"
 ```
 
-### v2.0.0 更新要点
-
-- **修复了所有阻断性 Bug** — v1 从未被成功端到端执行过，v2 所有 jq/gh 命令已实机验证
-- **文件拆分** — 主文件 245 行（原 707 行），参考文件按需加载，上下文开销降 60%
-- **数据流契约化** — 每个文件标注谁写谁读，潜力轨道数据不再丢失
-- **智能澄清** — 有配置单次确认即开始，无配置只问 3 个问题
-- **限流保护** — 主动节流 + 预检额度，深度模式不再触发 403 循环
-- **Agent 回复约束** — 验证结果只写文件，不再撑爆主对话上下文
-- **关键词分级** — A 类全文匹配 + B 类仅名称匹配，大幅减少误杀
-
 ---
 
-## 它比手动搜索好在哪
+## 核心能力
 
 ### 双轨发现
 
@@ -46,7 +36,7 @@ Product Scout 是一个 **AI Coding Skill**，像星探一样同时盯住这两�
 | GitHub Trending | 只有当天/周/月热门 | 偶尔发现 |
 | **Product Scout** | **多维交叉搜索** | **自动计算 stars/天** |
 
-增长评级（唯一标准，全流程引用）：
+增长评级体系：
 
 ```
 stars_per_day = stars / max(1, 项目存在天数)
@@ -58,9 +48,11 @@ stars_per_day = stars / max(1, 项目存在天数)
 <2   → 🌱 缓慢增长
 ```
 
+一个创建 18 天就有 498 Star 的项目（27.7 stars/天），比一个存在半年有 2000 Star 的项目（11 stars/天）更值得立刻关注——Product Scout 自动帮你算出来并标注评级。
+
 ### 三轮自动过滤
 
-GitHub 搜索结果中大量是 SDK、框架、教程、awesome 列表。Product Scout 用分级关键词（A 类全文 + B 类仅名称 + 词边界匹配）三轮过滤：
+GitHub 搜索结果中大量是 SDK、框架、教程、awesome 列表。Product Scout 用分级关键词（A 类全文匹配 + B 类仅名称匹配 + 词边界防误杀）三轮过滤，只留真正的产品：
 
 ```
 原始结果 → 第一轮关键词排除 → 第二轮信号分类 → 第三轮灰色清理 → 进入验证
@@ -71,13 +63,13 @@ GitHub 搜索结果中大量是 SDK、框架、教程、awesome 列表。Product
 过滤后的每个项目被 Agent 逐一验证（读 README + 看代码结构）：
 - 是否有完整产品形态（有 UI、可独立运行、面向终端用户）
 - 提取技术栈、Demo、学习价值、复现难度
-- 非产品按枚举分类（library/sdk/framework/tutorial/cli/content/other）
+- 非产品按枚举分类排除（library / sdk / framework / tutorial / cli / content / other）
 
-Agent 数量动态计算：`ceil(候选数 / 15)`，上限 8 个并行。
+Agent 数量动态计算：`ceil(候选数 / 15)`，上限 8 个并行工作。
 
 ### 上下文保护
 
-所有重计算在 Agent 和临时文件中完成，主对话只看到进度数字和最终摘要：
+所有重计算在 Agent 和临时文件中完成，主对话只看到进度数字和最终摘要——绝不撑爆上下文：
 
 | 阶段 | 主对话看到的 | 实际发生的 |
 |------|------------|----------|
@@ -85,6 +77,10 @@ Agent 数量动态计算：`ceil(候选数 / 15)`，上限 8 个并行。
 | 过滤 | "第一轮后 588 → 二轮 513 → 最终 394" | jq 管道 → 临时文件 |
 | 验证 | "确认产品 176 个" | N 个 Agent 并行 → 写入文件 |
 | 报告 | Top 3 摘要 + 文件路径 | 完整报告 → JSON + Markdown |
+
+### 全链路可定制
+
+搜索条件、过滤规则、验证标准、输出格式——全部可通过配置文件或对话式参数定制。放一个 `product-scout.yaml` 在工作目录，下次直接复用。
 
 ---
 
@@ -96,7 +92,7 @@ Agent 数量动态计算：`ceil(候选数 / 15)`，上限 8 个并行。
 curl -fsSL https://raw.githubusercontent.com/tuanzaai/product-scout/main/install.sh | bash
 ```
 
-安装脚本会将 SKILL.md + references/ 复制到 `~/.claude/skills/product-scout/` 并检查依赖。
+安装脚本会将 Skill 文件复制到 `~/.claude/skills/product-scout/` 并检查环境依赖。
 
 ### 手动安装（Claude Code）
 
@@ -112,6 +108,8 @@ curl -fsSL "$BASE/references/config-schema.yaml" -o "$SKILL_DIR/references/confi
 ```
 
 ### 其他 AI 编程工具
+
+Product Scout 的核心是一份结构化的 AI 指令文件。可以适配到任何支持自定义指令的 AI 编程工具：
 
 | 工具 | 安装方式 |
 |------|---------|
@@ -138,20 +136,28 @@ curl -fsSL "$BASE/references/config-schema.yaml" -o "$SKILL_DIR/references/confi
 gh auth status && jq --version && echo "All OK"
 ```
 
+如果 `gh auth status` 显示未认证：
+
+```bash
+gh auth login
+```
+
 ---
 
 ## 使用
 
 ### 基本用法
 
+在 AI 编程助手中输入：
+
 ```
 /product-scout
 ```
 
-Skill 按三级路径决定如何开始：
+Skill 会智能决定如何开始：
 - **有完整配置文件** → 展示执行计划，单次确认即开始
 - **配置部分缺失** → 只问缺失项
-- **无配置** → 问 3 个问题（产品类型、星探模式、搜索规模），其余用智能默认
+- **无配置** → 问 3 个关键问题（产品类型、星探模式、搜索规模），其余用智能默认值
 
 ### 配置文件
 
@@ -166,26 +172,26 @@ curl -fsSL https://raw.githubusercontent.com/tuanzaai/product-scout/main/product
 ```yaml
 channels:
   github:
-    stars: "500..5000"
-    created_within: "6 months"     # 相对时间，运行时解析
+    stars: "500..5000"             # 明星轨道 Star 范围
+    created_within: "6 months"    # 相对时间，运行时自动解析
 
 scout_mode:
-  enable_rising_stars: true
+  enable_rising_stars: true       # 启用潜力发现
   rising_star_range: "50..500"
-  min_stars_per_day: 3
+  min_stars_per_day: 3            # 最低增速阈值
 
-scale: "standard"                   # quick / standard / deep
+scale: "standard"                  # quick / standard / deep
 
 filter_rules:
-  override: false                   # false = 追加到默认列表；true = 完全替换
-  exclude_keywords: []              # A 类（全文匹配）
-  exclude_name_only: []             # B 类（仅名称匹配）
+  override: false                  # false = 追加到默认列表；true = 完全替换
+  exclude_keywords: []             # A 类（全文匹配）
+  exclude_name_only: []            # B 类（仅名称匹配，防误杀）
 ```
 
 ### 搜索规模
 
-| 规模 | 搜索次数 | 过滤后目标 | Agent 数 | 耗时 |
-|------|---------|----------|---------|------|
+| 规模 | 搜索次数 | 候选目标 | Agent 数 | 耗时 |
+|------|---------|---------|---------|------|
 | quick | ≤6 | <30 | 1-2 | 2-3 分钟 |
 | standard | ≤14 | 30-100 | 3-7 | 5-10 分钟 |
 | deep | ≤28 | 100-200 | 7-8 | 15-30 分钟 |
@@ -194,7 +200,7 @@ filter_rules:
 
 运行完成后生成两个文件：
 
-**`product-scout-20260705.json`**
+**`product-scout-20260705.json`** — 结构化数据
 
 ```json
 {
@@ -203,7 +209,7 @@ filter_rules:
       "verified_products": 76,
       "star_products": 58,
       "rising_stars": 18,
-      "rejection_breakdown": { "library": 8, "sdk": 3, "framework": 2, ... }
+      "rejection_breakdown": { "library": 8, "sdk": 3, "framework": 2, "tutorial": 1, "cli": 2, "content": 3 }
     }
   },
   "star_products": [...],
@@ -211,7 +217,7 @@ filter_rules:
 }
 ```
 
-**`product-scout-20260705.md`**
+**`product-scout-20260705.md`** — 可读的产品卡片报告
 
 ```markdown
 ## 潜力发现 TOP 10（按 stars/天）
@@ -237,9 +243,9 @@ filter_rules:
 
 ```
 product-scout/
-├── SKILL.md                       # 主骨架（245 行）：流程、契约、参数表
+├── SKILL.md                       # 主文件：流程骨架、数据流契约、参数表
 ├── references/
-│   ├── keywords.md                # 关键词唯一来源（A/B 类分级 + jq 正确写法）
+│   ├── keywords.md                # 关键词唯一来源（A/B 分级 + jq 写法）
 │   ├── agent-prompts.md           # 验证 Agent + 报告 Agent 模板
 │   ├── report-template.md         # JSON/Markdown schema + 输出模板
 │   └── config-schema.yaml         # 配置文件完整格式与语义
@@ -256,9 +262,9 @@ product-scout/
 ```
 Phase 0  预检（gh auth + jq + API 额度检查）+ 加载配置
    ↓
-Phase 1  需求澄清（三级路径：配置全→单次确认 / 部分→问缺失 / 无→3 问题）
+Phase 1  需求澄清（智能三级路径，能省则省）
    ↓
-Phase 2  多渠道搜索（每次 sleep 2 主动节流）
+Phase 2  多渠道搜索（主动节流 sleep 2）
          ├── 明星轨道：多维搜索 → star_merged.json
          ├── 潜力轨道：低星搜索 + 增速计算 → rising_ranked.json
          └── 打标合并：scout_tag 赋值 → candidates.json
@@ -281,25 +287,25 @@ Phase 5  报告 Agent 生成 JSON + Markdown → 用户工作目录
 ## 常见问题
 
 **Q: GitHub API 限流怎么办？**  
-A: v2 内置主动节流（每次搜索间 sleep 2）和预检额度检查。深度模式搜索上限 28 次（GitHub Search API 30 次/分钟）。如额度不足会提示等待或降级规模。
+A: 内置主动节流（每次搜索间 sleep 2）和启动前额度检查。深度模式搜索上限 28 次，符合 GitHub Search API 30 次/分钟限制。额度不足时会提示等待或降级规模。
 
 **Q: Product Hunt 渠道不工作？**  
-A: PH 默认关闭（`enabled: false`）。启用后按降级链尝试：browser-act → WebSearch → 跳过。PH 数据为尽力获取，可能不含投票数。
+A: PH 默认关闭。启用后按降级链尝试：browser-act → WebSearch → 跳过。PH 数据依赖页面抓取，为尽力获取，质量不保证。
 
 **Q: 上下文会被撑爆吗？**  
-A: v2 的 Agent 模板包含硬约束："回复只含一行统计，禁止在回复中包含任何 JSON。"所有原始数据走临时文件，主对话只看摘要。
+A: 不会。Agent 模板包含硬约束："回复只含一行统计，禁止包含任何 JSON。"所有原始数据走临时文件，主对话只看摘要。
 
-**Q: 搜索规模参数怎么选？**  
-A: quick 适合快速了解（2-3 分钟），standard 适合日常调研（5-10 分钟），deep 适合全面扫描但注意 token 消耗（15-30 分钟，建议高额度订阅）。
+**Q: 搜索规模怎么选？**  
+A: quick 适合快速了解（2-3 分钟），standard 适合日常调研（5-10 分钟），deep 适合全面扫描（15-30 分钟，建议高额度订阅）。
 
 **Q: 为什么有些好项目被过滤掉了？**  
-A: v2 将关键词分为 A 类（全文匹配安全词）和 B 类（仅名称匹配高误报词），并使用词边界 `\b` 避免子串误杀。如仍有误杀，可在配置中调整 `filter_rules`。
+A: 关键词分为 A 类（全文安全匹配）和 B 类（仅名称匹配高误报词），并使用词边界 `\b` 避免子串误杀。如仍有误杀，可在配置中调整 `filter_rules`。
 
 **Q: 可以只搜潜力股不搜明星吗？**  
-A: 可以。星探模式选"只找潜力股"或配置 `scout_mode.enable_rising_stars: true` + 不设明星 Star 范围。
+A: 可以。星探模式选"只找潜力股"即可。
 
 **Q: 支持英文输出吗？**  
-A: 配置 `output.language: "en"` 即可。
+A: 配置 `output.language: "en"` 即可。默认中文输出，专业术语保留英文。
 
 ---
 
@@ -307,24 +313,20 @@ A: 配置 `output.language: "en"` 即可。
 
 Product Scout is an **AI coding skill** that discovers open-source products on GitHub using dual-track discovery:
 
-- **Star Track**: proven products (500-5000 stars) with mature architecture
-- **Rising Track**: fast-growing hidden gems (50-500 stars, >3 stars/day)
+- **Star Track**: finds proven products (500-5000 stars) with mature architecture
+- **Rising Track**: catches fast-growing hidden gems (50-500 stars, >3 stars/day growth rate)
 
-It searches → filters (3 rounds with word-boundary matching) → verifies (parallel agents read README + code structure) → outputs structured reports (JSON + Markdown).
-
-### v2.0.0 Highlights
-
-- All blocking bugs fixed (jq syntax, invalid gh fields, broken data flow)
-- File split: 245-line main file + reference files loaded on demand
-- Proactive rate limiting (sleep 2 between searches, pre-flight quota check)
-- Agent output constrained to files only (no context blowup)
-- Smart clarification (config present → single confirm; no config → 3 questions)
+It automatically searches, filters (3 rounds with word-boundary matching), verifies (parallel agents read READMEs + code structure), and outputs structured reports (JSON + Markdown).
 
 ### Quick Install (Claude Code)
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/tuanzaai/product-scout/main/install.sh | bash
 ```
+
+### Other AI Tools
+
+Copy the content of `SKILL.md` and `references/` into your tool's custom instructions / rules / system prompt.
 
 ### Requirements
 
