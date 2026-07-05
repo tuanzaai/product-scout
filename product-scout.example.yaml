@@ -1,176 +1,56 @@
-# Product Scout 配置文件 — 基于「产品搜索对话」的参数沉淀
-# 所有字段均可选，未指定的在澄清阶段由用户确认
-# 放置位置：当前工作目录 或 ~/.claude/product-scout.yaml
+# Product Scout v2 配置文件
+# 所有字段均可选：缺失字段按 SKILL.md Phase 1 三级路径处理
+# 放置位置（优先级从高到低）：./product-scout.yaml > ~/.claude/product-scout.yaml
 
 channels:
   github:
     enabled: true
-    stars: "500..5000"
-    created: ">2026-01-01"
-    language: ""
-    topics:
-      - nextjs
-      - react
-      - typescript
-      - saas
-      - productivity
-      - game
-      - ai
-      - tool
-      - dashboard
-      - chat
-      - social
-      - self-hosted
-      - webapp
-      - pwa
-      - electron
-      - tauri
-    keywords:
-      - app
-      - tool
-      - platform
-      - dashboard
-      - game
-      - saas
-      - social
-      - productivity
-      - ai app
-      - web app
-      - chat
-      - music
-      - video
-      - editor
-      - manager
-      - tracker
-      - generator
-      - clone
-      - alternative
+    stars: "500..5000"            # 明星轨道 Star 范围
+    created_within: "6 months"   # 相对时间——运行时解析为绝对日期
+                                  # 支持："N months" / "N weeks" / "N days" / "this year"
+    language: ""                  # 编程语言筛选，空表示不限
+    topics: []                    # 追加到默认 Topic 列表（见 references/keywords.md）
+    keywords: []                  # 追加到默认搜索关键词
   product_hunt:
-    enabled: true
-    time_range: "2026"
+    enabled: false                # PH 依赖页面抓取，质量不稳定，仅作补充信号
+    time_range: "this year"
     min_upvotes: 100
-    categories: []
 
-product_types:
-  - "个人效率工具"
+product_types:                    # 产品类型偏好（按优先级排列）
   - "AI 应用"
+  - "个人效率工具"
   - "SaaS 工具"
-  - "游戏"
-  - "社交/娱乐"
-  - "音乐/视频/媒体"
-  - "编辑器/阅读器"
-  - "桌面/移动客户端"
-  - "自托管基础设施"
-  - "开发者工具"
-  - "地图/设计/可视化"
-  - "通讯/协作"
 
-tech_stack_preference:
+tech_stack_preference:            # 仅作验证阶段定性加分项，不参与排序
   - "Next.js"
-  - "React"
   - "TypeScript"
+  - "React"
   - "Python"
   - "Tailwind CSS"
-  - "Supabase"
-  - "Vercel"
-  - "Cloudflare"
-
-scout_mode:
-  enable_rising_stars: true
-  rising_star_range: "50..500"
-  min_stars_per_day: 3
-  max_age_days: 90
 
 filter_rules:
-  exclude_keywords:
-    - awesome
-    - curated
-    - tutorial
-    - course
-    - guide
-    - handbook
-    - cheatsheet
-    - mcp-server
-    - mcp server
-    - plugin
-    - extension
-    - addon
-    - framework
-    - sdk
-    - library
-    - lib
-    - api-client
-    - wrapper
-    - benchmark
-    - lint
-    - linter
-    - rules-for
-    - eslint
-    - prettier
-    - dotfile
-    - dotfiles
-    - config
-    - starter
-    - template
-    - boilerplate
-    - prompt
-    - prompts
-    - skill
-    - skills
-    - sub-agent
-    - agent-os
-    - multi-agent
-    - agent framework
-    - compiler
-    - parser
-    - lexer
-    - transpiler
-    - reverse
-    - proxy
-    - vpn
-    - relay
-    - cve-
-    - exploit
-    - crack
-    - decrypt
-    - bypass
-    - leetcode
-    - algorithm
-    - data-structure
-    - research
-    - paper
-    - thesis
-    - survey
-  include_keywords:
-    - app
-    - client
-    - player
-    - editor
-    - dashboard
-    - game
-    - alternative
-    - cleaner
-    - 播放器
-    - 应用
-    - 客户端
-  exclude_types:
-    - "组件库"
-    - "SDK"
-    - "Agent 框架"
-    - "MCP Server"
-    - "教程/文档"
-    - "Awesome 列表"
-    - "CLI 工具库"
-    - "纯 API 服务"
+  # 关键词语义：默认【追加】到 references/keywords.md 的默认列表
+  # 设 override: true 时【完全替换】默认列表（谨慎，建议保持 false）
+  override: false
+  exclude_keywords: []            # 追加排除词（A 类，全文匹配）
+  exclude_name_only: []           # 追加排除词（B 类，仅仓库名匹配）
+  include_keywords: []            # 追加正向信号词
+
+scout_mode:
+  enable_rising_stars: true       # 是否启用潜力轨道
+  rising_star_range: "50..500"    # 潜力项目 Star 范围
+  min_stars_per_day: 3            # 最低增速阈值（stars/天）
+  max_age_days: 90                # 潜力项目最大创建天数
 
 verification:
   check_readme: true
   check_code_structure: true
-  check_demo: false
+  check_demo: false               # 访问 Demo 链接验证（较慢，可选）
 
-scale: "deep"
+scale: "standard"                 # quick / standard / deep
+                                  # 详见 SKILL.md 规模参数表
 
 output:
-  language: "zh-CN"
-  filename: ""
-  include_process_log: false
+  language: "zh-CN"               # 输出语言，专业术语保留英文
+  filename: ""                    # 空 = 默认 product-scout-{YYYYMMDD}
+  directory: ""                   # 空 = 当前工作目录

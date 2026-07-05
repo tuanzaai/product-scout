@@ -1,0 +1,54 @@
+# product-scout 配置文件 schema 与完整示例
+# 位置（优先级从高到低）：./product-scout.yaml > ~/.claude/product-scout.yaml
+# 所有字段均可选：缺失字段在澄清阶段按三级路径处理（见 SKILL.md Phase 1）
+
+channels:
+  github:
+    enabled: true
+    stars: "500..5000"            # 明星轨道 Star 范围
+    created_within: "6 months"    # 相对时间语义，运行时解析为绝对日期
+                                  # 支持："N months" / "N weeks" / "N days" / "this year"
+                                  # macOS: date -v-6m +%Y-%m-%d；Linux: date -d '6 months ago' +%Y-%m-%d
+    language: ""                  # 编程语言筛选，空表示不限
+    topics: []                    # 追加的 Topic 标签（默认列表见 references/keywords.md）
+    keywords: []                  # 追加的搜索关键词
+  product_hunt:
+    enabled: false                # PH 数据靠页面抓取，质量不稳定，仅作补充信号
+    time_range: "this year"
+    min_upvotes: 100
+
+product_types:                    # 产品类型偏好，按优先级排列
+  - "个人效率工具"
+  - "AI 应用"
+  - "SaaS 工具"
+
+tech_stack_preference:            # 仅作验证阶段定性加分项，不参与排序
+  - "Next.js"
+  - "TypeScript"
+
+filter_rules:
+  # 语义：默认【追加】到 references/keywords.md 的默认列表；
+  # override: true 时【完全替换】默认列表（谨慎使用）
+  override: false
+  exclude_keywords: []            # 追加的排除词（全文匹配，A 类）
+  exclude_name_only: []           # 追加的排除词（仅名称匹配，B 类）
+  include_keywords: []            # 追加的正向信号词
+
+scout_mode:
+  enable_rising_stars: true       # 是否启用潜力轨道
+  rising_star_range: "50..500"    # 潜力轨道 Star 范围
+  min_stars_per_day: 3            # 潜力项目最低增速（stars/天）
+  max_age_days: 90                # 潜力项目最大创建天数
+
+verification:
+  check_readme: true
+  check_code_structure: true
+  check_demo: false               # 是否访问 Demo 链接验证（较慢）
+
+scale: "standard"                 # quick / standard / deep —— 数值含义见 SKILL.md 规模参数表
+
+output:
+  language: "zh-CN"
+  filename: ""                    # 空 = 默认 product-scout-{YYYYMMDD}，在执行计划中展示可覆盖
+  directory: ""                   # 空 = 当前工作目录
+  include_process_log: false

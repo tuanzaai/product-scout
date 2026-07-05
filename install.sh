@@ -1,28 +1,42 @@
 #!/bin/bash
-# Product Scout — one-line installer (Claude Code skill format)
+# Product Scout v2 — one-line installer (Claude Code skill format)
 # Usage: curl -fsSL https://raw.githubusercontent.com/tuanzaai/product-scout/main/install.sh | bash
 
 set -e
 
 SKILL_DIR="$HOME/.claude/skills/product-scout"
+REPO_BASE="https://raw.githubusercontent.com/tuanzaai/product-scout/main"
 
-echo "Installing Product Scout..."
+echo "Installing Product Scout v2.0.0..."
 echo ""
 
-# Create skill directory
-mkdir -p "$SKILL_DIR"
+# Create skill directory + references
+mkdir -p "$SKILL_DIR/references"
 
-# Download SKILL.md
-if command -v curl &> /dev/null; then
-  curl -fsSL "https://raw.githubusercontent.com/tuanzaai/product-scout/main/SKILL.md" -o "$SKILL_DIR/SKILL.md"
-elif command -v wget &> /dev/null; then
-  wget -q "https://raw.githubusercontent.com/tuanzaai/product-scout/main/SKILL.md" -O "$SKILL_DIR/SKILL.md"
-else
-  echo "Error: curl or wget is required"
-  exit 1
-fi
+# Download function
+download() {
+  local url="$1" dest="$2"
+  if command -v curl &> /dev/null; then
+    curl -fsSL "$url" -o "$dest"
+  elif command -v wget &> /dev/null; then
+    wget -q "$url" -O "$dest"
+  else
+    echo "Error: curl or wget is required"
+    exit 1
+  fi
+}
 
-echo "SKILL.md installed to $SKILL_DIR/SKILL.md"
+# Download all skill files
+echo "Downloading skill files..."
+download "$REPO_BASE/SKILL.md" "$SKILL_DIR/SKILL.md"
+download "$REPO_BASE/references/keywords.md" "$SKILL_DIR/references/keywords.md"
+download "$REPO_BASE/references/agent-prompts.md" "$SKILL_DIR/references/agent-prompts.md"
+download "$REPO_BASE/references/report-template.md" "$SKILL_DIR/references/report-template.md"
+download "$REPO_BASE/references/config-schema.yaml" "$SKILL_DIR/references/config-schema.yaml"
+
+echo "  Installed to $SKILL_DIR/"
+echo "  ├── SKILL.md"
+echo "  └── references/ (4 files)"
 
 # Check environment
 echo ""
@@ -58,13 +72,6 @@ else
   MISSING="$MISSING base64"
 fi
 
-if command -v browser-act &> /dev/null; then
-  echo "  [OK] browser-pilot CLI $(browser-act --version 2>/dev/null || echo '(version unknown)')"
-else
-  echo "  [--] browser-pilot not found (optional, for Product Hunt)"
-  echo "       install: https://github.com/tuanzaai/browser-pilot"
-fi
-
 echo ""
 
 if [ -n "$MISSING" ]; then
@@ -73,7 +80,7 @@ if [ -n "$MISSING" ]; then
   echo ""
 fi
 
-echo "Done! Start your AI coding assistant and type /product-scout to begin."
+echo "Done! Start Claude Code and type /product-scout to begin."
 echo ""
 echo "Optional: copy the example config to customize defaults:"
-echo "  curl -fsSL https://raw.githubusercontent.com/tuanzaai/product-scout/main/product-scout.example.yaml -o ./product-scout.yaml"
+echo "  curl -fsSL $REPO_BASE/product-scout.example.yaml -o ./product-scout.yaml"
